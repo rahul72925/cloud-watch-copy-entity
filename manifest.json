@@ -1,0 +1,22 @@
+{
+    "manifest_version": 3,
+    "name": "CloudWatch TraceId Copy",
+    "version": "1.0",
+    "description": "Adds a copy button next to traceId in AWS CloudWatch logs",
+    "permissions": [
+        "clipboardWrite"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "https://*.console.aws.amazon.com/cloudwatch/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "css": [
+                "style.css"
+            ]
+        }
+    ]
+}
