@@ -36,9 +36,38 @@ function addCopyButtons() {
             btn.textContent = "✔️";
             setTimeout(() => (btn.textContent = "📋"), 1200);
         });
+        const redirectBtn = iframeDoc.createElement("button");
+        redirectBtn.textContent = "🔗";
+        redirectBtn.style.cursor = "pointer";
+        redirectBtn.style.border = "none";
+        redirectBtn.style.background = "transparent";
+        redirectBtn.style.marginLeft = "4px";
+        redirectBtn.title = "Open filtered logs";
 
+        redirectBtn.addEventListener("click", () => {
+            const url = window.location.href;
+
+            const encodedTrace = `$2522${traceId}$2522`;
+
+            const filterRegex = /\$26filterPattern\$3D\$2522.*?\$2522/;
+
+            let newUrl;
+
+            if (filterRegex.test(url)) {
+                newUrl = url.replace(filterRegex, `$26filterPattern$3D${encodedTrace}`);
+            } else {
+                newUrl = url + `$26filterPattern$3D${encodedTrace}`;
+            }
+
+            window.open(newUrl, "_blank");
+        });
+
+        traceValueEl.insertAdjacentElement("afterend", redirectBtn);
         traceValueEl.insertAdjacentElement("afterend", btn);
+
         row.dataset.traceBtnAdded = "1";
+
+
     });
 }
 
