@@ -47,20 +47,37 @@ function addCopyButtons() {
         redirectBtn.addEventListener("click", () => {
             const url = window.location.href;
 
+            // Encode traceId inside AWS-style double-encoded quotes
             const encodedTrace = `$2522${traceId}$2522`;
 
-            const filterRegex = /\$26filterPattern\$3D\$2522.*?\$2522/;
+            // Detect existing filterPattern (with or without value)
+            const filterRegex = /\$26filterPattern\$3D(?:\$2522.*?\$2522)?/;
 
             let newUrl;
 
             if (filterRegex.test(url)) {
-                newUrl = url.replace(filterRegex, `$26filterPattern$3D${encodedTrace}`);
+                // Case 1: filterPattern already exists → replace it
+                newUrl = url.replace(
+                    filterRegex,
+                    `$26filterPattern$3D${encodedTrace}`
+                );
             } else {
-                newUrl = url + `$26filterPattern$3D${encodedTrace}`;
+                // Case 2: filterPattern does NOT exist → append correctly
+
+                if (url.includes("$3F")) {
+                    // Already has a query → use $26 ( = '&' )
+                    newUrl = `${url}$26filterPattern$3D${encodedTrace}`;
+                } else {
+                    // No query → start with $3F ( = '?' )
+                    newUrl = `${url}$3FfilterPattern$3D${encodedTrace}`;
+                }
             }
 
             window.open(newUrl, "_blank");
         });
+
+
+
 
         traceValueEl.insertAdjacentElement("afterend", redirectBtn);
         traceValueEl.insertAdjacentElement("afterend", btn);
